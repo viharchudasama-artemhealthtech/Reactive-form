@@ -1,0 +1,276 @@
+<div class="form-wrapper">
+  <form [formGroup]="applicationForm" class="form-container">
+
+    <div class="form-header">
+      <h2>Advanced Patient Registration</h2>
+      <p>Please provide comprehensive information for better healthcare services.</p>
+    </div>
+
+    <!-- PERSONAL DETAILS -->
+    <fieldset>
+      <legend>Personal Information</legend>
+      <div class="grid-layout">
+        <div class="field-group">
+          <label>First Name *</label>
+          <input #fName [appAutoNext]="mNameInput" type="text" formControlName="fName" placeholder="Enter first name" />
+          <div class="error" *ngIf="applicationForm.get('fName')?.touched && applicationForm.get('fName')?.invalid">
+            First name is required
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Middle Name</label>
+          <input #mNameInput [appAutoNext]="lNameInput" type="text" formControlName="mName"
+            placeholder="Enter middle name" />
+        </div>
+
+        <div class="field-group">
+          <label>Last Name *</label>
+          <input #lNameInput [appAutoNext]="genderSelect" type="text" formControlName="lName"
+            placeholder="Enter last name" />
+          <div class="error" *ngIf="applicationForm.get('lName')?.touched && applicationForm.get('lName')?.invalid">
+            Last name is required
+          </div>
+        </div>
+
+        <div class="field-group full-width">
+          <label>Full Name</label>
+          <input type="text" formControlName="fullName" readonly class="readonly-input" />
+        </div>
+
+        <div class="field-group">
+          <label>Gender *</label>
+          <select #genderSelect [appAutoNext]="dobInput" formControlName="gender">
+            <option value="">Select Gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+          <div class="error" *ngIf="applicationForm.get('gender')?.touched && applicationForm.get('gender')?.invalid">
+            Gender is required
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Date of Birth *</label>
+          <input #dobInput [appAutoNext]="bloodGroupSelect" type="date" formControlName="dob" />
+          <div class="error" *ngIf="applicationForm.get('dob')?.touched && applicationForm.get('dob')?.invalid">
+            Date of birth is required
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Blood Group</label>
+          <select #bloodGroupSelect [appAutoNext]="maritalSelect" formControlName="bloodGroup">
+            <option value="">Select Blood Group</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label>Marital Status</label>
+          <select #maritalSelect [appAutoNext]="personalEmailInput" formControlName="maritalStatus">
+            <option value="">Select Status</option>
+            <option value="Single">Single</option>
+            <option value="Married">Married</option>
+            <option value="Divorced">Divorced</option>
+            <option value="Widowed">Widowed</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- CONTACT DETAILS -->
+    <fieldset>
+      <legend>Contact Information</legend>
+      <div class="grid-layout">
+        <div class="field-group">
+          <label>Personal Email *</label>
+          <input #personalEmailInput [appAutoNext]="businessEmailInput" type="email" formControlName="personalEmail"
+            placeholder="example@email.com" />
+          <div class="error"
+            *ngIf="applicationForm.get('personalEmail')?.touched && applicationForm.get('personalEmail')?.invalid">
+            Valid email is required
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Business Email</label>
+          <input #businessEmailInput [appAutoNext]="addressLineInput" type="email" formControlName="buinessEmail"
+            placeholder="business@email.com" />
+        </div>
+      </div>
+
+      <div class="dynamic-list">
+        <label>Contact Numbers</label>
+        <div formArrayName="contactList">
+          <div *ngFor="let c of contacts.controls; let i = index" [formGroupName]="i" class="dynamic-item-wrapper">
+            <div class="dynamic-item">
+              <input placeholder="10-digit Mobile Number" maxlength="10" formControlName="contactNumber"
+                (input)="onMobileInput($event)" />
+              <button type="button" class="btn-remove" (click)="removeContact(i)"
+                *ngIf="contacts.length > 1">Remove</button>
+            </div>
+            <div class="error" *ngIf="c.get('contactNumber')?.touched && c.get('contactNumber')?.invalid">
+              Valid 10-digit number required
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn-add" (click)='addContact()'>+ Add Contact Number</button>
+      </div>
+    </fieldset>
+
+    <!-- ADDRESS -->
+    <fieldset formGroupName="address">
+      <legend>Address Details</legend>
+      <div class="grid-layout">
+        <div class="field-group full-width">
+          <label>Address Line *</label>
+          <input #addressLineInput [appAutoNext]="cityInput" type="text" formControlName="addressLine"
+            placeholder="House No, Street, Landmark" />
+          <div class="error"
+            *ngIf="applicationForm.get('address.addressLine')?.touched && applicationForm.get('address.addressLine')?.invalid">
+            Address is required
+          </div>
+        </div>
+        <div class="field-group">
+          <label>City *</label>
+          <input #cityInput [appAutoNext]="stateInput" type="text" formControlName="city" />
+          <div class="error"
+            *ngIf="applicationForm.get('address.city')?.touched && applicationForm.get('address.city')?.invalid">
+            City is required
+          </div>
+        </div>
+        <div class="field-group">
+          <label>State *</label>
+          <input #stateInput [appAutoNext]="zipCodeInput" type="text" formControlName="state" />
+          <div class="error"
+            *ngIf="applicationForm.get('address.state')?.touched && applicationForm.get('address.state')?.invalid">
+            State is required
+          </div>
+        </div>
+        <div class="field-group">
+          <label>Zip Code *</label>
+          <input #zipCodeInput type="text" formControlName="zipCode" maxlength="6" />
+          <div class="error"
+            *ngIf="applicationForm.get('address.zipCode')?.touched && applicationForm.get('address.zipCode')?.invalid">
+            <span *ngIf="applicationForm.get('address.zipCode')?.errors?.['required']">Zip Code is required</span>
+            <span *ngIf="applicationForm.get('address.zipCode')?.errors?.['pattern']">Must be 6 digits</span>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- MEDICAL HISTORY -->
+    <fieldset formGroupName="medicalHistory">
+      <legend>Medical History</legend>
+      <div class="grid-layout">
+        <div class="field-group">
+          <label>Known Allergies</label>
+          <textarea formControlName="allergies" placeholder="e.g., Penicillin, Peanuts"></textarea>
+        </div>
+        <div class="field-group">
+          <label>Chronic Illnesses</label>
+          <textarea formControlName="chronicIllness" placeholder="e.g., Diabetes, Hypertension"></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- EMPLOYMENT -->
+    <fieldset>
+      <legend>Employment Status</legend>
+      <div class="grid-layout">
+        <div class="field-group">
+          <label>Are you working?</label>
+          <select formControlName="isWorking">
+            <option value="No">No</option>
+            <option value="Yes">Yes</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>Job Type</label>
+          <input type="text" formControlName="jobType" />
+        </div>
+      </div>
+
+      <!-- COMPANY DETAILS -->
+      <div *ngIf="isWorkingYes" formGroupName="companyDetails" class="nested-group">
+        <h4>Company Details</h4>
+        <div class="grid-layout">
+          <input placeholder="Company Name" formControlName="companyName" />
+          <input placeholder="Position" formControlName="companyPosition" />
+          <input placeholder="Salary" type="number" formControlName="companySalary" />
+        </div>
+      </div>
+
+      <!-- BUSINESS DETAILS -->
+      <div *ngIf="isWorkingNo" formGroupName="businessDetails" class="nested-group">
+        <h4>Business Details</h4>
+        <div class="grid-layout">
+          <input placeholder="Business Type" formControlName="buinessType" />
+          <input placeholder="Business Name" formControlName="businessName" />
+          <input placeholder="Annual Income" type="number" formControlName="annualIncome" />
+          <textarea placeholder="Address" formControlName="address" class="full-width"></textarea>
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- INSURANCE -->
+    <fieldset formGroupName="insuranceDetails">
+      <legend>Insurance Details</legend>
+      <div class="grid-layout">
+        <div class="field-group">
+          <label>Insurance Provider</label>
+          <input type="text" formControlName="provider" />
+        </div>
+        <div class="field-group">
+          <label>Policy Number</label>
+          <input type="text" formControlName="policyNumber" />
+        </div>
+        <div class="field-group">
+          <label>Expiry Date</label>
+          <input type="date" formControlName="expiryDate" />
+        </div>
+      </div>
+    </fieldset>
+
+    <!-- LOANS -->
+    <fieldset>
+      <legend>Financial / Loan Details</legend>
+      <div formArrayName="loanList">
+        <div *ngFor="let l of loans.controls; let i = index" [formGroupName]="i" class="dynamic-item-wrapper">
+          <div class="dynamic-item">
+            <input placeholder="Loan Type" formControlName="loanType" />
+            <input placeholder="Amount" type="number" formControlName="loanAmount" />
+            <input placeholder="Bank Name" formControlName="bankName" />
+            <button type="button" class="btn-remove" (click)="removeLoan(i)">Remove</button>
+          </div>
+          <div class="error-group">
+            <span class="error" *ngIf="l.get('loanType')?.touched && l.get('loanType')?.invalid">Type is required</span>
+            <span class="error" *ngIf="l.get('loanAmount')?.touched && l.get('loanAmount')?.invalid">Amount is
+              required</span>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="btn-add" (click)="addLoan()">+ Add Loan Detail</button>
+    </fieldset>
+
+    <!-- ACTIONS -->
+    <div class="form-actions">
+      <button type="submit" class="btn-submit" (click)="submit()" [disabled]="applicationForm.invalid">
+        Complete Registration
+      </button>
+      <button type="button" class="btn-clear" (click)="clearStorage()">
+        Reset Form
+      </button>
+    </div>
+
+  </form>
+</div>
